@@ -1,0 +1,39 @@
+.list-box {
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 12px;
+  margin-top: 12px;
+  max-width: 420px;
+}
+
+.list-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.list-form input {
+  flex: 1;
+  padding: 4px 8px;
+}
+
+ul {
+  padding-left: 20px;
+  margin: 0;
+}
+
+li {
+  margin-bottom: 6px;
+}
+
+li a {
+  margin-left: 10px;
+  color: #c62828;
+  cursor: pointer;
+}
+
+.empty {
+  list-style: none;
+  color: #666;
+  font-style: italic;
+}

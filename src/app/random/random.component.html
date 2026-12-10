@@ -1,0 +1,11 @@
+<div class="random-box">
+  <p>Zakres losowania: 1 – {{ max }}</p>
+  <p>Wylosowana liczba: <strong>{{ currentNumber }}</strong></p>
+  <button type="button" (click)="generateNumber()">Losuj nową liczbę</button>
+
+  @if (isLow()) {
+    <p class="low">Liczba jest mniejsza lub równa połowie maksimum ({{ 0.5 * max }}).</p>
+  } @else {
+    <p class="high">Liczba jest większa od połowy maksimum ({{ 0.5 * max }}).</p>
+  }
+</div>
