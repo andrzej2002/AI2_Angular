@@ -1,0 +1,19 @@
+<h2>Lista lokalizacji</h2>
+
+<ul class="locations-list">
+  @for (location of locations; track location.id) {
+    <li class="location-card">
+      <div>
+        <strong>{{ location.city }}</strong> ({{ location.country }})
+        <span class="coords">
+          [{{ location.latitude }}, {{ location.longitude }}]
+        </span>
+      </div>
+      <a [routerLink]="['/details', location.id]" class="details-link">
+        Zobacz pomiary →
+      </a>
+    </li>
+  } @empty {
+    <li>Brak dostępnych lokalizacji.</li>
+  }
+</ul>

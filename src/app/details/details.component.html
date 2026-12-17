@@ -1,0 +1,32 @@
+<a routerLink="/" class="back-link">← Powrót do listy lokalizacji</a>
+
+@if (location) {
+  <h2>Dane meteorologiczne: {{ location.city }} ({{ location.country }})</h2>
+  <p class="coords">Współrzędne: {{ location.latitude }}, {{ location.longitude }}</p>
+
+  <table class="measurements-table">
+    <thead>
+    <tr>
+      <th>Data</th>
+      <th>Temperatura (°C)</th>
+      <th>Wilgotność (%)</th>
+      <th>Ciśnienie (hPa)</th>
+      <th>Opis</th>
+    </tr>
+    </thead>
+    <tbody>
+      @for (m of location.measurements; track m.date) {
+        <tr>
+          <td>{{ m.date }}</td>
+          <td>{{ m.celsius }} °C</td>
+          <td>{{ m.humidity }}%</td>
+          <td>{{ m.pressure }} hPa</td>
+          <td>{{ m.description }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+} @else {
+  <h2>Nie znaleziono lokalizacji</h2>
+  <p>Brak danych meteorologicznych dla identyfikatora: <strong>{{ requestedId }}</strong>.</p>
+}
