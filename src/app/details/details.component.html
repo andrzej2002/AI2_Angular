@@ -1,32 +1,87 @@
-<a routerLink="/" class="back-link">← Powrót do listy lokalizacji</a>
+<div class="top-bar">
+  @if (isAltStyle) {
+    <a mat-stroked-button routerLink="/">
+      <mat-icon>arrow_back</mat-icon>
+      Powrót do listy lokalizacji
+    </a>
+  } @else {
+    <a mat-button routerLink="/">
+      <mat-icon>arrow_back</mat-icon>
+      Powrót do listy lokalizacji
+    </a>
+  }
+
+  <mat-slide-toggle
+    [checked]="isAltStyle"
+    (change)="isAltStyle = $event.checked"
+  >
+    Wariant stylu 2 (tabela kontrastowa)
+  </mat-slide-toggle>
+</div>
 
 @if (location) {
-  <h2>Dane meteorologiczne: {{ location.city }} ({{ location.country }})</h2>
-  <p class="coords">Współrzędne: {{ location.latitude }}, {{ location.longitude }}</p>
+  <mat-card
+    [appearance]="isAltStyle ? 'outlined' : 'raised'"
+    [class.alt-details-card]="isAltStyle"
+  >
+    <mat-card-header>
+      <mat-icon mat-card-avatar class="weather-icon">thermostat</mat-icon>
+      <mat-card-title>{{ location.city }} ({{ location.country }})</mat-card-title>
+      <mat-card-subtitle>
+        Współrzędne: {{ location.latitude }}, {{ location.longitude }}
+      </mat-card-subtitle>
+    </mat-card-header>
 
-  <table class="measurements-table">
-    <thead>
-    <tr>
-      <th>Data</th>
-      <th>Temperatura (°C)</th>
-      <th>Wilgotność (%)</th>
-      <th>Ciśnienie (hPa)</th>
-      <th>Opis</th>
-    </tr>
-    </thead>
-    <tbody>
-      @for (m of location.measurements; track m.date) {
-        <tr>
-          <td>{{ m.date }}</td>
-          <td>{{ m.celsius }} °C</td>
-          <td>{{ m.humidity }}%</td>
-          <td>{{ m.pressure }} hPa</td>
-          <td>{{ m.description }}</td>
-        </tr>
-      }
-    </tbody>
-  </table>
+    <mat-card-content>
+      <table
+        mat-table
+        [dataSource]="location.measurements"
+        class="measurements-table"
+        [class.alt-table]="isAltStyle"
+      >
+        <ng-container matColumnDef="date">
+          <th mat-header-cell *matHeaderCellDef>Data</th>
+          <td mat-cell *matCellDef="let m">{{ m.date }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="celsius">
+          <th mat-header-cell *matHeaderCellDef>Temperatura (°C)</th>
+          <td mat-cell *matCellDef="let m">
+            @if (isAltStyle) {
+              <mat-chip highlighted>{{ m.celsius }} °C</mat-chip>
+            } @else {
+              <strong>{{ m.celsius }} °C</strong>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="humidity">
+          <th mat-header-cell *matHeaderCellDef>Wilgotność (%)</th>
+          <td mat-cell *matCellDef="let m">{{ m.humidity }}%</td>
+        </ng-container>
+
+        <ng-container matColumnDef="pressure">
+          <th mat-header-cell *matHeaderCellDef>Ciśnienie (hPa)</th>
+          <td mat-cell *matCellDef="let m">{{ m.pressure }} hPa</td>
+        </ng-container>
+
+        <ng-container matColumnDef="description">
+          <th mat-header-cell *matHeaderCellDef>Opis</th>
+          <td mat-cell *matCellDef="let m">{{ m.description }}</td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+    </mat-card-content>
+  </mat-card>
 } @else {
-  <h2>Nie znaleziono lokalizacji</h2>
-  <p>Brak danych meteorologicznych dla identyfikatora: <strong>{{ requestedId }}</strong>.</p>
+  <mat-card appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>Nie znaleziono lokalizacji</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <p>Brak danych meteorologicznych dla identyfikatora: <strong>{{ requestedId }}</strong>.</p>
+    </mat-card-content>
+  </mat-card>
 }

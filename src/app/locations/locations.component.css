@@ -1,33 +1,43 @@
-.locations-list {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.location-card {
+.section-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 14px 16px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  background-color: #ffffff;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.locations-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.locations-container.grid-layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.location-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #1e3a5f;
 }
 
 .coords {
-  color: #6b7280;
-  font-size: 0.9rem;
-  margin-left: 8px;
+  color: #555;
+  margin: 8px 0 0;
 }
 
-.details-link {
-  color: #1e3a5f;
-  font-weight: 600;
-  text-decoration: none;
+.alt-card {
+  --mdc-outlined-card-container-color: #f0f7ff;
+  --mdc-outlined-card-outline-color: #1e3a5f;
+  --mdc-outlined-card-outline-width: 2px;
+  border-radius: 14px;
 }
 
-.details-link:hover {
-  text-decoration: underline;
+.alt-card mat-card-content {
+  margin-top: 8px;
 }
