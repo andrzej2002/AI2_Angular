@@ -1,0 +1,12 @@
+.http-error-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #b3261e;
+}
+
+.alt-http-error {
+  --mdc-outlined-card-outline-color: #b3261e;
+  --mdc-outlined-card-outline-width: 2px;
+  border-radius: 12px;
+}

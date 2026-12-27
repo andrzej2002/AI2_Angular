@@ -1,0 +1,27 @@
+<mat-card
+  role="alert"
+  [appearance]="isAltStyle ? 'outlined' : 'raised'"
+  [class.alt-http-error]="isAltStyle"
+>
+  <mat-card-header>
+    <mat-icon mat-card-avatar class="http-error-icon">
+      {{ error.status === 0 ? 'cloud_off' : 'error_outline' }}
+    </mat-icon>
+    <mat-card-title>{{ error.title }}</mat-card-title>
+    <mat-card-subtitle>
+      {{ error.status === 0 ? 'Brak odpowiedzi HTTP' : 'Kod odpowiedzi HTTP: ' + error.status }}
+    </mat-card-subtitle>
+  </mat-card-header>
+
+  <mat-card-content>
+    <p>{{ error.message }}</p>
+    <ng-content />
+  </mat-card-content>
+
+  <mat-card-actions align="end">
+    <button mat-button type="button" (click)="retry.emit()">
+      <mat-icon>refresh</mat-icon>
+      Spróbuj ponownie
+    </button>
+  </mat-card-actions>
+</mat-card>

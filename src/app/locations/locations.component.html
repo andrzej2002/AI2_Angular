@@ -8,46 +8,52 @@
   </mat-slide-toggle>
 </div>
 
-<div class="locations-container" [class.grid-layout]="isAltStyle">
-  @for (location of locations; track location.id) {
-    <mat-card
-      [appearance]="isAltStyle ? 'outlined' : 'raised'"
-      [class.alt-card]="isAltStyle"
-    >
-      <mat-card-header>
-        <mat-icon mat-card-avatar class="location-icon">location_on</mat-icon>
-        <mat-card-title>{{ location.city }}</mat-card-title>
-        <mat-card-subtitle>{{ location.country }}</mat-card-subtitle>
-      </mat-card-header>
+@if (isLoading) {
+  <mat-progress-bar mode="indeterminate" aria-label="Ładowanie lokalizacji"></mat-progress-bar>
+} @else if (error) {
+  <app-http-error [error]="error" [isAltStyle]="isAltStyle" (retry)="loadLocations()" />
+} @else {
+  <div class="locations-container" [class.grid-layout]="isAltStyle">
+    @for (location of locations; track location.id) {
+      <mat-card
+        [appearance]="isAltStyle ? 'outlined' : 'raised'"
+        [class.alt-card]="isAltStyle"
+      >
+        <mat-card-header>
+          <mat-icon mat-card-avatar class="location-icon">location_on</mat-icon>
+          <mat-card-title>{{ location.city }}</mat-card-title>
+          <mat-card-subtitle>{{ location.country }}</mat-card-subtitle>
+        </mat-card-header>
 
-      <mat-card-content>
-        @if (isAltStyle) {
-          <mat-chip-set>
-            <mat-chip>Szer.: {{ location.latitude }}</mat-chip>
-            <mat-chip>Dł.: {{ location.longitude }}</mat-chip>
-          </mat-chip-set>
-        } @else {
-          <p class="coords">
-            Współrzędne: {{ location.latitude }}, {{ location.longitude }}
-          </p>
-        }
-      </mat-card-content>
+        <mat-card-content>
+          @if (isAltStyle) {
+            <mat-chip-set>
+              <mat-chip>Szer.: {{ location.latitude }}</mat-chip>
+              <mat-chip>Dł.: {{ location.longitude }}</mat-chip>
+            </mat-chip-set>
+          } @else {
+            <p class="coords">
+              Współrzędne: {{ location.latitude }}, {{ location.longitude }}
+            </p>
+          }
+        </mat-card-content>
 
-      <mat-card-actions align="end">
-        @if (isAltStyle) {
-          <a mat-stroked-button [routerLink]="['/details', location.id]">
-            <mat-icon>wb_sunny</mat-icon>
-            Szczegóły pogody
-          </a>
-        } @else {
-          <a mat-flat-button [routerLink]="['/details', location.id]">
-            Zobacz pomiary
-            <mat-icon iconPositionEnd>arrow_forward</mat-icon>
-          </a>
-        }
-      </mat-card-actions>
-    </mat-card>
-  } @empty {
-    <p>Brak dostępnych lokalizacji.</p>
-  }
-</div>
+        <mat-card-actions align="end">
+          @if (isAltStyle) {
+            <a mat-stroked-button [routerLink]="['/details', location.id]">
+              <mat-icon>wb_sunny</mat-icon>
+              Szczegóły pogody
+            </a>
+          } @else {
+            <a mat-flat-button [routerLink]="['/details', location.id]">
+              Zobacz pomiary
+              <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+            </a>
+          }
+        </mat-card-actions>
+      </mat-card>
+    } @empty {
+      <p>Brak dostępnych lokalizacji.</p>
+    }
+  </div>
+}

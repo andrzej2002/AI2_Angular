@@ -19,7 +19,9 @@
   </mat-slide-toggle>
 </div>
 
-@if (location) {
+@if (isLoading) {
+  <mat-progress-bar mode="indeterminate" aria-label="Ładowanie pomiarów"></mat-progress-bar>
+} @else if (location) {
   <mat-card
     [appearance]="isAltStyle ? 'outlined' : 'raised'"
     [class.alt-details-card]="isAltStyle"
@@ -55,33 +57,18 @@
           </td>
         </ng-container>
 
-        <ng-container matColumnDef="humidity">
-          <th mat-header-cell *matHeaderCellDef>Wilgotność (%)</th>
-          <td mat-cell *matCellDef="let m">{{ m.humidity }}%</td>
-        </ng-container>
-
-        <ng-container matColumnDef="pressure">
-          <th mat-header-cell *matHeaderCellDef>Ciśnienie (hPa)</th>
-          <td mat-cell *matCellDef="let m">{{ m.pressure }} hPa</td>
-        </ng-container>
-
-        <ng-container matColumnDef="description">
-          <th mat-header-cell *matHeaderCellDef>Opis</th>
-          <td mat-cell *matCellDef="let m">{{ m.description }}</td>
-        </ng-container>
-
         <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
         <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        <tr class="mat-mdc-row" *matNoDataRow>
+          <td class="mat-mdc-cell" [attr.colspan]="displayedColumns.length">
+            Brak pomiarów dla tej lokalizacji.
+          </td>
+        </tr>
       </table>
     </mat-card-content>
   </mat-card>
-} @else {
-  <mat-card appearance="outlined">
-    <mat-card-header>
-      <mat-card-title>Nie znaleziono lokalizacji</mat-card-title>
-    </mat-card-header>
-    <mat-card-content>
-      <p>Brak danych meteorologicznych dla identyfikatora: <strong>{{ requestedId }}</strong>.</p>
-    </mat-card-content>
-  </mat-card>
+} @else if (error) {
+  <app-http-error [error]="error" [isAltStyle]="isAltStyle" (retry)="reload()">
+    <p>Identyfikator lokalizacji: <strong>{{ requestedId }}</strong></p>
+  </app-http-error>
 }

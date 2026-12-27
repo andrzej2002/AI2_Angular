@@ -1,68 +1,111 @@
 import { Injectable } from '@angular/core';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Observable, catchError, map, switchMap, throwError } from 'rxjs';
 
+/** Pola encji Measurement z backendu. */
 export interface Measurement {
+  id: number;
   date: string;
   celsius: number;
-  humidity: number;
-  pressure: number;
-  description: string;
 }
 
+/** Pola encji Location z backendu (pomiary są osobnym zasobem HAL). */
 export interface WeatherLocation {
   id: number;
   city: string;
   country: string;
   latitude: number;
   longitude: number;
+}
+
+export interface LocationDetails extends WeatherLocation {
   measurements: Measurement[];
 }
+
+/** Kolekcja w formacie HAL zwracana przez Spring Data REST. */
+interface HalCollection<K extends string, T> {
+  _embedded?: Partial<Record<K, T[]>>;
+}
+
+/** Błąd HTTP zamieniony na komunikat dla użytkownika. */
+export interface ApiError {
+  status: number;
+  title: string;
+  message: string;
+}
+
+const API_URL = 'http://localhost:53736/api';
 
 @Injectable({
   providedIn: 'root'
 })
 export class WeatherService {
-  private readonly locationsStub: WeatherLocation[] = [
-    {
-      id: 1,
-      city: 'Szczecin',
-      country: 'Polska',
-      latitude: 53.4285,
-      longitude: 14.5528,
-      measurements: [
-        { date: '2026-12-15', celsius: 3.5, humidity: 82, pressure: 1012, description: 'Pochmurno' },
-        { date: '2026-12-16', celsius: 1.8, humidity: 78, pressure: 1016, description: 'Przejaśnienia' },
-        { date: '2026-12-17', celsius: 2.4, humidity: 85, pressure: 1009, description: 'Lekki deszcz' }
-      ]
-    },
-    {
-      id: 2,
-      city: 'Gdańsk',
-      country: 'Polska',
-      latitude: 54.3520,
-      longitude: 18.6466,
-      measurements: [
-        { date: '2026-12-15', celsius: 2.0, humidity: 88, pressure: 1010, description: 'Wietrznie' },
-        { date: '2026-12-16', celsius: 0.5, humidity: 80, pressure: 1014, description: 'Zachmurzenie umiarkowane' }
-      ]
-    },
-    {
-      id: 3,
-      city: 'Berlin',
-      country: 'Niemcy',
-      latitude: 52.5200,
-      longitude: 13.4050,
-      measurements: [
-        { date: '2026-12-15', celsius: 4.2, humidity: 75, pressure: 1015, description: 'Słonecznie z chmurami' },
-        { date: '2026-12-17', celsius: 3.1, humidity: 79, pressure: 1011, description: 'Mglisto' }
-      ]
-    }
-  ];
+  constructor(private http: HttpClient) {}
 
-  getLocations(): WeatherLocation[] {
-    return this.locationsStub;
+  /** GET /api/locations */
+  getLocations(): Observable<WeatherLocation[]> {
+    return this.http
+      .get<HalCollection<'locations', WeatherLocation>>(`${API_URL}/locations`, {
+        params: { size: 100, sort: 'id' }
+      })
+      .pipe(
+        map(response => response._embedded?.locations ?? []),
+        catchError(toApiError)
+      );
   }
 
-  getLocationById(id: number): WeatherLocation | undefined {
-    return this.locationsStub.find(location => location.id === id);
+  /** GET /api/locations/{id}, a po sukcesie GET /api/locations/{id}/measurements */
+  getLocationDetails(id: string): Observable<LocationDetails> {
+    const url = `${API_URL}/locations/${encodeURIComponent(id)}`;
+
+    return this.http.get<WeatherLocation>(url).pipe(
+      switchMap(location =>
+        this.http.get<HalCollection<'measurements', Measurement>>(`${url}/measurements`).pipe(
+          map(response => ({
+            ...location,
+            measurements: [...(response._embedded?.measurements ?? [])]
+              .sort((a, b) => a.date.localeCompare(b.date))
+          }))
+        )
+      ),
+      catchError(toApiError)
+    );
   }
+}
+
+/** Wspólna obsługa błędów HTTP dla wszystkich zapytań. */
+function toApiError(error: HttpErrorResponse): Observable<never> {
+  console.error(`Błąd HTTP ${error.status}: ${error.url}`, error);
+  return throwError(() => ({ status: error.status, ...describeError(error.status) }) as ApiError);
+}
+
+function describeError(status: number): Omit<ApiError, 'status'> {
+  if (status === 0) {
+    return {
+      title: 'Brak połączenia z serwerem',
+      message: 'Nie udało się połączyć z backendem. Sprawdź, czy aplikacja Spring Boot jest uruchomiona.'
+    };
+  }
+  if (status === 400) {
+    return {
+      title: 'Nieprawidłowe dane',
+      message: 'Serwer odrzucił zapytanie, ponieważ zawiera nieprawidłowe dane (np. zły format identyfikatora).'
+    };
+  }
+  if (status === 404) {
+    return {
+      title: 'Nie znaleziono zasobu',
+      message: 'Lokalizacja o podanym identyfikatorze nie istnieje.'
+    };
+  }
+  if (status >= 500) {
+    return {
+      title: 'Błąd wewnętrzny serwera',
+      message: 'Serwer nie mógł obsłużyć zapytania. Spróbuj ponownie później.'
+    };
+  }
+  return {
+    title: 'Nieoczekiwany błąd',
+    message: 'Nie udało się pobrać danych z serwera.'
+  };
 }
